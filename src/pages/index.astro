@@ -1,79 +1,53 @@
 ---
-import BlogCard from "../components/BlogCard.astro";
 import Layout from "../layouts/Layout.astro";
-import { sortMarkdownPostsByDate } from "../utils/blogMetadata";
-
+import { sortMarkdownPostsByDate, formatPostDate, getPostExcerpt, getReadingTimeMinutes } from "../utils/blogMetadata";
+import "../styles/dashboard.css";
 const isDraft = (post: { frontmatter?: { draft?: boolean } }) => post.frontmatter?.draft === true;
-const latestPosts = sortMarkdownPostsByDate(await Astro.glob("./blog/*.md"))
-  .filter((post) => (import.meta.env.PROD ? !isDraft(post) : true))
-  .slice(0, 10);
+const latestPosts = sortMarkdownPostsByDate(await Astro.glob("./blog/*.md")).filter(post => import.meta.env.PROD ? !isDraft(post) : true).slice(0, 3);
+const interests = [["Fitness","Training, building strength, and staying active."],["Gaming","A lifelong hobby and a way to unwind."],["Fatherhood","Learning and growing as a dad."],["Travel","Exploring new places with family."],["Building","Creating useful things and learning along the way."]];
 ---
-
 <Layout>
-  <section class="home-intro">
-    <h1>Nerd's home for shit he learns</h1>
-    <p>
-      This is a place for mainly for me to write out things that I learn. Although
-      it would be if it helped someone else. Hopefully it does.
-    </p>
-  </section>
-
-  <section class="posts-preview" data-blog-list="latest">
-    <div class="posts-preview__header">
-      <div>
-        <p class="posts-preview__label">Recent entries</p>
-        <h2>Latest Posts</h2>
-      </div>
-      <a class="posts-preview__archive-link" href="/blog/">Browse the archive →</a>
+  <header class="dashboard-intro">
+    <span class="intro-label">HEY, I'M JEREMY</span>
+    <h1>Engineer. Dad. <span>Curious builder.</span></h1>
+    <p>I build software, explore practical AI, and share what I learn about technology, productivity, fitness, and building a fulfilling life.</p>
+    <div class="dashboard-actions">
+      <a class="action primary" href="/blog/">Read the latest →</a>
+      <a class="action" href="/projects/">View projects</a>
+      <a class="action" href="/about/#resume">Résumé</a>
+      <a class="action" href="/about/">About me</a>
     </div>
-
-    <ul class="blog-card-list" data-blog-card-list="vertical">
-      {
-        latestPosts.map((post) => (
-          <li class="blog-card-list__item">
-            <BlogCard post={post} />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  </header>
+  <div class="dashboard-grid">
+    <section class="dash-panel writing" data-blog-list="latest">
+      <header class="panel-header"><h2>Latest Writing</h2><a href="/blog/">All posts →</a></header>
+      <ul class="writing-list" data-blog-card-list="vertical">
+        {latestPosts.map(post => <li><span class="article-symbol" aria-hidden="true">✎</span><div><h3><a href={post.url}>{post.frontmatter.title}</a></h3><p>{getPostExcerpt(post, 130)}</p><small>{[formatPostDate(post.frontmatter.date), getReadingTimeMinutes(post) ? getReadingTimeMinutes(post) + " min read" : undefined].filter(Boolean).join(" · ")}</small></div></li>)}
+      </ul>
+    </section>
+    <section class="dash-panel focus">
+      <header class="panel-header"><h2>My Current Focus</h2><a href="/now/">More →</a></header>
+      <ul class="focus-list"><li>Building and improving ADHD Todo</li><li>Exploring practical AI and agentic engineering</li><li>Writing and sharing what I learn</li><li>Staying consistent with fitness and family life</li></ul>
+    </section>
+    <section class="dash-panel featured">
+      <header class="panel-header"><h2>Featured Project</h2></header>
+      <div class="project-summary"><div class="project-icon" aria-hidden="true">✓</div><div><h3>ADHD Todo</h3><p>A simpler, focused way to manage everyday tasks.</p><div class="tags"><span>iOS</span><span>SwiftUI</span><span>Personal project</span></div></div></div>
+      <a href="/projects/#adhd-todo">Explore project →</a>
+    </section>
+    <section class="dash-panel github">
+      <header class="panel-header"><h2>GitHub Activity</h2><a href="https://github.com/jeremy-wenzel">View GitHub ↗</a></header>
+      <p class="muted">A year of building, learning, and contributing.</p>
+      <div class="contribution-scroll"><img class="contribution-chart" src="https://ghchart.rshah.org/168bff/jeremy-wenzel" alt="Public GitHub contribution calendar for Jeremy Wenzel" loading="lazy" width="800" height="112" /></div>
+      <small class="muted">Public contributions · Calendar provided by ghchart</small>
+    </section>
+    <section class="dash-panel social">
+      <header class="panel-header"><h2>Latest on X</h2></header>
+      <p>Short thoughts, lessons, and updates between longer articles.</p>
+      <p class="muted">Social feed coming when the account is connected.</p>
+    </section>
+    <section class="dash-panel interests">
+      <header class="panel-header"><h2>Beyond the Code</h2></header>
+      <div class="interest-grid">{interests.map(([name, desc]) => <div><span class="interest-mark" aria-hidden="true">◇</span><h3>{name}</h3><p>{desc}</p></div>)}</div>
+    </section>
+  </div>
 </Layout>
-
-<style>
-  .home-intro {
-    margin-bottom: 3rem;
-  }
-
-  .home-intro__label,
-  .posts-preview__label {
-    margin-bottom: 0.75rem;
-    color: color-mix(in srgb, var(--link) 72%, white 28%);
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .posts-preview__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .posts-preview__header h2 {
-    margin: 0;
-  }
-
-  .posts-preview__archive-link {
-    white-space: nowrap;
-    font-weight: 600;
-  }
-
-  @media (max-width: 767px) {
-    .posts-preview__header {
-      align-items: start;
-      flex-direction: column;
-    }
-  }
-</style>
