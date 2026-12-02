@@ -6,7 +6,10 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "browser:setup": "playwright install chromium",
+    "browser:setup:ci": "playwright install chromium",
+    "browser:test": "playwright test"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
@@ -17,5 +20,8 @@
     "react-bootstrap": "^2.10.6",
     "sass": "^1.81.0",
     "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
   }
 }

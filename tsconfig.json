@@ -5,6 +5,11 @@
     "**/*"
   ],
   "exclude": [
-    "dist"
+    "dist",
+    "playwright.config.ts",
+    "tests/e2e",
+    "playwright-report",
+    "test-results",
+    "browser-evidence"
   ]
 }
