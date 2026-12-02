@@ -116,6 +116,8 @@ test("dashboard shows the newest three published posts and navigation", () => {
   for (const route of ["/blog/", "/projects/", "/now/", "/about/"]) assert.ok(indexHtml.includes('href="' + route + '"'));
   assert.doesNotMatch(indexHtml, /GitHub Activity|Latest on X|ghchart\.rshah\.org/);
   assert.match(indexHtml, /Beyond the Code/);
+  assert.equal((indexHtml.match(/data-interest-icon=/g) ?? []).length, 5);
+  assert.doesNotMatch(list, /article-symbol/);
   assert.doesNotMatch(list, /Notes on feeling good/i);
 });
 

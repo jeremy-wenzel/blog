@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import InterestIcon from "../components/InterestIcon.astro";
 import { sortMarkdownPostsByDate, formatPostDate, getPostExcerpt, getReadingTimeMinutes } from "../utils/blogMetadata";
 import "../styles/dashboard.css";
 const isDraft = (post: { frontmatter?: { draft?: boolean } }) => post.frontmatter?.draft === true;
@@ -22,7 +23,7 @@ const interests = [["Fitness","Training, building strength, and staying active."
     <section class="dash-panel writing" data-blog-list="latest">
       <header class="panel-header"><h2>Latest Writing</h2><a href="/blog/">All posts →</a></header>
       <ul class="writing-list" data-blog-card-list="vertical">
-        {latestPosts.map(post => <li><span class="article-symbol" aria-hidden="true">✎</span><div><h3><a href={post.url}>{post.frontmatter.title}</a></h3><p>{getPostExcerpt(post, 130)}</p><small>{[formatPostDate(post.frontmatter.date), getReadingTimeMinutes(post) ? getReadingTimeMinutes(post) + " min read" : undefined].filter(Boolean).join(" · ")}</small></div></li>)}
+        {latestPosts.map(post => <li><div><h3><a href={post.url}>{post.frontmatter.title}</a></h3><p>{getPostExcerpt(post, 130)}</p><small>{[formatPostDate(post.frontmatter.date), getReadingTimeMinutes(post) ? getReadingTimeMinutes(post) + " min read" : undefined].filter(Boolean).join(" · ")}</small></div></li>)}
       </ul>
     </section>
     <section class="dash-panel focus">
@@ -36,7 +37,7 @@ const interests = [["Fitness","Training, building strength, and staying active."
     </section>
     <section class="dash-panel interests">
       <header class="panel-header"><h2>Beyond the Code</h2></header>
-      <div class="interest-grid">{interests.map(([name, desc]) => <div><span class="interest-mark" aria-hidden="true">◇</span><h3>{name}</h3><p>{desc}</p></div>)}</div>
+      <div class="interest-grid">{interests.map(([name, desc]) => <div><InterestIcon name={name} /><h3>{name}</h3><p>{desc}</p></div>)}</div>
     </section>
   </div>
 </Layout>
