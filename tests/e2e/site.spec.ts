@@ -88,3 +88,20 @@ test('footer stays in document flow and icons render without repeated writing de
   });
   expect(geometry.footerTop).toBeGreaterThanOrEqual(geometry.mainBottom - 1);
 });
+
+test('article displays its reading time and links its tags to the filtered archive', async ({ page }) => {
+  await page.goto('/blog/');
+  const card = page.locator('[data-blog-card]').filter({
+    has: page.getByRole('heading', { name: 'An Introduction' }),
+  });
+  const readingTime = await card.getByText(/^\d+ min read$/).innerText();
+
+  await card.getByRole('link', { name: 'An Introduction', exact: true }).click();
+  const header = page.locator('.post-header');
+  await expect(header.getByText(readingTime, { exact: true })).toBeVisible();
+  await header.getByRole('link', { name: 'Life', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/blog\/\?tag=Life$/);
+  await expect(page.getByRole('button', { name: /^Life\b/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toBeVisible();
+});

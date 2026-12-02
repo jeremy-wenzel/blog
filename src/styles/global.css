@@ -110,10 +110,38 @@ a:hover {
   line-height: 1.15;
 }
 
-.post-date {
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin: 0.75rem 0 0;
   color: var(--text-muted);
+}
+
+.post-date {
+  color: var(--text-muted);
   font-style: italic;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-tag {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid #254b70;
+  border-radius: 999px;
+  background: #112b43;
+  color: #c8e7ff;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .post-content > :first-child {
