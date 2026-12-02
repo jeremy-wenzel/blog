@@ -2,6 +2,7 @@ type BlogFrontmatter = {
   date?: string;
   excerpt?: string;
   title?: string;
+  tags?: string[];
 };
 
 export type AstroMarkdownPage = {
@@ -192,4 +193,10 @@ export function formatPostDate(date?: string): string | undefined {
 
   const parsedDate = parseFrontmatterDate(trimmedDate);
   return parsedDate ? DATE_FORMATTER.format(parsedDate) : undefined;
+}
+
+export function getPostTags(post: AstroMarkdownPage): string[] {
+  const tags = post.frontmatter.tags;
+  if (!Array.isArray(tags)) return [];
+  return [...new Set(tags.filter(tag => typeof tag === "string").map(tag => tag.trim()).filter(Boolean))];
 }

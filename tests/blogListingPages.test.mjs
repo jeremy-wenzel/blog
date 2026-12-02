@@ -126,6 +126,11 @@ test("blog archive renders the full vertical list with metadata and excerpt fall
   assert.doesNotMatch(archiveHtml, /row g-4/);
   assert.doesNotMatch(archiveHtml, /col-12 col-md-6 col-xl-4/);
   assert.equal(countBlogCards(archiveHtml), expectedArchiveCount);
+  assert.doesNotMatch(archiveHtml, /blog-card__eyebrow|cat \/blog\//);
+  assert.match(archiveHtml, /data-filter-tag="Engineering"/);
+  assert.match(archiveHtml, /id="archive-search"/);
+  assert.match(archiveHtml, /id="archive-pagination"/);
+  assert.match(archiveHtml, /blog-card__tags/);
   assert.match(archiveHtml, /Jan 27, 2024/);
   assert.match(archiveHtml, /min read/);
   assert.match(archiveHtml, /While testing some functionality with AlarmKit/i);

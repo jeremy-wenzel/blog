@@ -2,6 +2,7 @@
 layout: ../../layouts/PostLayout.astro
 title: '"Copilot Said So" Is Not an Answer'
 date: "Apr 6, 2026"
+tags: ["AI","Engineering"]
 ---
 
 > In a code review for a component.
