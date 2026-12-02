@@ -26,6 +26,8 @@ for (const route of routes) {
 
 test('navigate from homepage to writing and an article', async ({ page }) => {
   await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.locator('nav a[href="/blog"], nav a[href="/blog/"]').first().click();
   await expect(page).toHaveURL(/\/blog\/?$/);
   await page.locator('main a[href*="/blog/an-introduction"]').first().click();
@@ -48,4 +50,41 @@ test('dashboard omits deferred social and contribution panels', async ({ page })
   await expect(page.getByRole('heading', { name: 'GitHub Activity' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Latest on X' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Beyond the Code' })).toBeVisible();
+});
+
+test('navigation adapts to viewport and supports keyboard dismissal', async ({ page }, info) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Open navigation menu' });
+  const links = page.locator('#site-nav-links');
+  if (info.project.name === 'mobile') {
+    await expect(toggle).toBeVisible();
+    await expect(links).toBeHidden();
+    await toggle.click();
+    await expect(links).toBeVisible();
+    await expect(toggle.or(page.getByRole('button', { name: 'Close navigation menu' }))).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(links).toBeHidden();
+    await expect(toggle).toBeFocused();
+  } else {
+    await expect(toggle).toBeHidden();
+    await expect(links).toBeVisible();
+  }
+});
+
+test('footer stays in document flow and icons render without repeated writing decorations', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('.site-footer');
+  await expect(footer).toHaveCSS('position', 'static');
+  await expect(footer).toContainText('Jeremy Wenzel');
+  await expect(footer.locator('a')).toHaveCount(0);
+  await expect(page.locator('.writing-list .article-symbol')).toHaveCount(0);
+  const icons = page.locator('[data-interest-icon]');
+  await expect(icons).toHaveCount(5);
+  for (const icon of await icons.all()) await expect(icon).toBeVisible();
+  const geometry = await page.evaluate(() => {
+    const footer = document.querySelector('.site-footer')!.getBoundingClientRect();
+    const main = document.querySelector('main')!.getBoundingClientRect();
+    return { footerTop: footer.top, mainBottom: main.bottom };
+  });
+  expect(geometry.footerTop).toBeGreaterThanOrEqual(geometry.mainBottom - 1);
 });

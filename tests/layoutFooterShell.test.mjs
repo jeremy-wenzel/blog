@@ -91,17 +91,17 @@ test("layout shell wraps content in a viewport-height flex column with footer af
   }
 });
 
-test("layout and footer CSS define a non-overlay sticky-footer shell", () => {
+test("layout and footer CSS define a normal-flow footer shell", () => {
   assert.match(sourceGlobalCss, /body\.page-shell\s*\{[\s\S]*?min-height:\s*100vh;[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/i);
   assert.match(sourceGlobalCss, /\.page-shell__main\s*\{[\s\S]*?flex:\s*1;[\s\S]*?display:\s*flex;/i);
   assert.match(sourceGlobalCss, /\.main-container\s*\{[\s\S]*?flex:\s*1;[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/i);
   assert.match(sourceGlobalCss, /\.content-wrap\s*\{[\s\S]*?flex:\s*1;/i);
-  assert.match(sourceFooterCss, /\.site-footer\s*\{[\s\S]*?flex-shrink:\s*0;[\s\S]*?position:\s*sticky;[\s\S]*?bottom:\s*0;[\s\S]*?z-index:\s*10;[\s\S]*?background:\s*var\(--main\);[\s\S]*?border-top:\s*1px solid #555;/i);
-  assert.match(sourceFooterCss, /\.site-footer__inner\s*\{[\s\S]*?display:\s*flex;[\s\S]*?justify-content:\s*space-between;/i);
+  assert.match(sourceFooterCss, /\.site-footer\s*\{[^}]*flex-shrink:\s*0;[^}]*position:\s*static;/i);
+  assert.match(sourceFooterCss, /\.site-footer__inner\s*\{[^}]*justify-content:\s*center;/i);
 
   assert.match(builtCss, /body\.page-shell\{[^}]*min-height:100vh[^}]*display:flex[^}]*flex-direction:column/i);
   assert.match(builtCss, /\.page-shell__main\{[^}]*flex:1[^}]*display:flex/i);
   assert.match(builtCss, /\.main-container\{[^}]*flex:1[^}]*display:flex[^}]*flex-direction:column/i);
   assert.match(builtCss, /\.content-wrap\{[^}]*flex:1/i);
-  assert.match(builtCss, /\.site-footer\{[^}]*flex-shrink:0[^}]*position:sticky[^}]*bottom:0[^}]*z-index:10[^}]*background:var\(--main\)[^}]*border-top:1px solid #555/i);
+  assert.match(builtCss, /\.site-footer\{[^}]*flex-shrink:0[^}]*position:static/i);
 });
