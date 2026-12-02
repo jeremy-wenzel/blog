@@ -114,7 +114,7 @@ test("dashboard shows the newest three published posts and navigation", () => {
   const routes = Array.from(list.matchAll(/<h3[^>]*><a href="([^"]+)"/g), match => match[1]);
   assert.deepEqual(routes, expected.map(post => post.url));
   for (const route of ["/blog/", "/projects/", "/now/", "/about/"]) assert.ok(indexHtml.includes('href="' + route + '"'));
-  assert.match(indexHtml, /GitHub Activity/);
+  assert.doesNotMatch(indexHtml, /GitHub Activity|Latest on X|ghchart\.rshah\.org/);
   assert.match(indexHtml, /Beyond the Code/);
   assert.doesNotMatch(list, /Notes on feeling good/i);
 });
