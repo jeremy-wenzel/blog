@@ -1,0 +1,121 @@
+name: Browser validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'astro.config.*'
+      - 'playwright.config.*'
+      - 'AGENTS.md'
+      - '.github/workflows/browser-validation.yml'
+
+concurrency:
+  group: browser-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run browser:setup:ci -- --with-deps
+      - run: npm run build
+      - run: npm run browser:test
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: browser-evidence/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    needs: browser
+    if: ${{ always() && !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        id: screenshots
+        continue-on-error: true
+        with:
+          name: browser-screenshots
+          path: evidence
+      - name: Publish inline screenshots to PR
+        uses: actions/github-script@v7
+        env:
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const {owner, repo} = context.repo;
+            const pr = context.payload.pull_request.number;
+            const marker = '<!-- browser-validation-evidence -->';
+            const run = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const names = fs.existsSync('evidence') ? fs.readdirSync('evidence').filter(n => /^(homepage|writing|article)-(desktop|tablet|mobile)\.png$/.test(n)).sort() : [];
+            let body = marker + '\n## Browser validation\n\nResult: **' + process.env.BROWSER_RESULT + '** · [Workflow run and artifacts](' + run + ')\n\n';
+            if (names.length) {
+              const ref = 'heads/ui-evidence/pr-' + pr;
+              let parent = context.payload.pull_request.base.sha;
+              let exists = false;
+              try {
+                parent = (await github.rest.git.getRef({owner,repo,ref})).data.object.sha;
+                exists = true;
+              } catch (error) { if (error.status !== 404) throw error; }
+              const tree = [];
+              for (const name of names) {
+                const filename = path.join('evidence', name);
+                if (!fs.lstatSync(filename).isFile() || fs.statSync(filename).size > 10 * 1024 * 1024) continue;
+                const bytes = fs.readFileSync(filename);
+                if (bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') continue;
+                const blob = await github.rest.git.createBlob({owner,repo,content:bytes.toString('base64'),encoding:'base64'});
+                tree.push({path:name,mode:'100644',type:'blob',sha:blob.data.sha});
+              }
+              if (tree.length) {
+                const snapshot = await github.rest.git.createTree({owner,repo,tree});
+                const commit = await github.rest.git.createCommit({owner,repo,message:'Browser screenshots for PR #' + pr,tree:snapshot.data.sha,parents:[parent]});
+                if (exists) await github.rest.git.updateRef({owner,repo,ref,sha:commit.data.sha});
+                else await github.rest.git.createRef({owner,repo,ref:'refs/' + ref,sha:commit.data.sha});
+                body += 'Screenshots captured from the PR production build. Public images are stored on a separate evidence branch, not in the application branch.\n';
+                for (const viewport of ['desktop','tablet','mobile']) {
+                  body += '\n<details' + (viewport === 'desktop' ? ' open' : '') + '><summary>' + viewport + '</summary>\n\n';
+                  for (const item of tree.filter(t => t.path.endsWith('-' + viewport + '.png'))) {
+                    body += '### ' + item.path + '\n\n![' + item.path + '](https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + commit.data.sha + '/' + item.path + ')\n\n';
+                  }
+                  body += '</details>\n';
+                }
+              } else body += 'No valid screenshots were available.\n';
+            } else body += 'No screenshots were captured. See the workflow logs for the blocker.\n';
+            const comments = await github.paginate(github.rest.issues.listComments,{owner,repo,issue_number:pr});
+            const previous = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker));
+            if (previous) await github.rest.issues.updateComment({owner,repo,comment_id:previous.id,body});
+            else await github.rest.issues.createComment({owner,repo,issue_number:pr,body});
