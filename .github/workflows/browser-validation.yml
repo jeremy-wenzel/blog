@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +32,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run browser:setup:ci -- --with-deps
       - run: npm run build
-      - run: npm run browser:setup:ci
       - run: npm run browser:test
       - name: Upload screenshots
         if: always()

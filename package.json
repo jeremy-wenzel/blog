@@ -7,8 +7,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "browser:setup": "npm install --no-save --package-lock=false @playwright/test@1.56.1 && playwright install chromium",
-    "browser:setup:ci": "npm install --no-save --package-lock=false @playwright/test@1.56.1 && playwright install --with-deps chromium",
+    "browser:setup": "playwright install chromium",
+    "browser:setup:ci": "playwright install chromium",
     "browser:test": "playwright test"
   },
   "dependencies": {
@@ -20,5 +20,8 @@
     "react-bootstrap": "^2.10.6",
     "sass": "^1.81.0",
     "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
   }
 }
