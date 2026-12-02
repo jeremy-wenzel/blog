@@ -2,6 +2,7 @@
 layout: ../../layouts/PostLayout.astro
 title: 'An Introduction'
 date: 'Nov 28, 2026'
+tags: ["Life"]
 ---
 
 Hello! I don’t think we have met. My name is Jeremy. And for years, I have struggled to post on my blog or other social media platforms.

@@ -106,24 +106,17 @@ function extractBlogCards(source) {
   );
 }
 
-test("home page renders the newest 10 posts in a vertical preview list using their real routes", () => {
-  const expectedPreviewPosts = sortMarkdownPostsByDate(readMarkdownPosts())
-    .filter((post) => !post.frontmatter.draft)
-    .slice(0, 10)
-    .map((post) => ({
-      eyebrow: `cat ${post.url}`,
-      href: post.url,
-      title: post.frontmatter.title,
-    }));
-  const actualPreviewPosts = extractBlogCards(indexHtml);
-
-  assert.match(indexHtml, /Latest Posts/i);
-  assert.match(indexHtml, /href="\/blog\/"/i);
-  assert.match(indexHtml, /data-blog-card-list="vertical"/);
-  assert.doesNotMatch(indexHtml, /row g-4/);
-  assert.doesNotMatch(indexHtml, /col-12 col-md-6 col-xl-4/);
-  assert.equal(countBlogCards(indexHtml), Math.min(10, expectedPreviewPosts.length));
-  assert.deepEqual(actualPreviewPosts, expectedPreviewPosts);
+test("dashboard shows the newest three published posts and navigation", () => {
+  const expected = sortMarkdownPostsByDate(readMarkdownPosts()).filter(post => !post.frontmatter.draft).slice(0, 3);
+  assert.match(indexHtml, /Latest Writing/i);
+  assert.match(indexHtml, /data-blog-list="latest"/);
+  const list = indexHtml.match(/<ul class="writing-list"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  const routes = Array.from(list.matchAll(/<h3[^>]*><a href="([^"]+)"/g), match => match[1]);
+  assert.deepEqual(routes, expected.map(post => post.url));
+  for (const route of ["/blog/", "/projects/", "/now/", "/about/"]) assert.ok(indexHtml.includes('href="' + route + '"'));
+  assert.doesNotMatch(indexHtml, /GitHub Activity|Latest on X|ghchart\.rshah\.org/);
+  assert.match(indexHtml, /Beyond the Code/);
+  assert.doesNotMatch(list, /Notes on feeling good/i);
 });
 
 test("blog archive renders the full vertical list with metadata and excerpt fallbacks", () => {
@@ -133,6 +126,11 @@ test("blog archive renders the full vertical list with metadata and excerpt fall
   assert.doesNotMatch(archiveHtml, /row g-4/);
   assert.doesNotMatch(archiveHtml, /col-12 col-md-6 col-xl-4/);
   assert.equal(countBlogCards(archiveHtml), expectedArchiveCount);
+  assert.doesNotMatch(archiveHtml, /blog-card__eyebrow|cat \/blog\//);
+  assert.match(archiveHtml, /data-filter-tag="Engineering"/);
+  assert.match(archiveHtml, /id="archive-search"/);
+  assert.match(archiveHtml, /id="archive-pagination"/);
+  assert.match(archiveHtml, /blog-card__tags/);
   assert.match(archiveHtml, /Jan 27, 2024/);
   assert.match(archiveHtml, /min read/);
   assert.match(archiveHtml, /While testing some functionality with AlarmKit/i);

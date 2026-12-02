@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: 'Chunk building'
+tags: ["Engineering","Gaming"]
 ---
 
 The purpose of my Minecraft clone was to learn how to mimic the infinite terrain generation of the original game.

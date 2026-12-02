@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: 'AlarmKit simulator bugs'
+tags: ["Engineering","iOS"]
 ---
 
 While testing some functionality with [AlarmKit](https://developer.apple.com/documentation/AlarmKit), I came across some interesting bugs, specifically in the simulator.

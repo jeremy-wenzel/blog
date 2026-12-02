@@ -41,3 +41,11 @@ test('production archive excludes drafts and favicon is served', async ({ page, 
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('svg');
 });
+
+
+test('dashboard omits deferred social and contribution panels', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'GitHub Activity' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Latest on X' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Beyond the Code' })).toBeVisible();
+});

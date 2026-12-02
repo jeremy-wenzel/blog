@@ -2,6 +2,7 @@
 layout: ../../layouts/PostLayout.astro
 title: 'Azure Function HTTP authentication with Managed Identities'
 date: 'Jan 27, 2024'
+tags: ["Engineering","Azure"]
 ---
 
 One problem I ran into at my job was to create an Azure App Service that could authenticate with an Azure Function.

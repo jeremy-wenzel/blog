@@ -1,10 +1,11 @@
 :root {
-  --primary: #bf5700;
+  scrollbar-gutter: stable;
+  --primary: #58baff;
   --text: #f3f3f3;
   --text-rgb: 243, 243, 243;
-  --main: #2c2c2c;
-  --link: #00ff00;
-  --hover: #bf5700;
+  --main: #090f18;
+  --link: #57c3ff;
+  --hover: #a6deff;
   --surface-border-subtle: rgba(var(--text-rgb), 0.12);
   --text-muted: rgba(var(--text-rgb), 0.75);
   --text-soft: rgba(var(--text-rgb), 0.85);
@@ -14,9 +15,9 @@
 body {
   color: var(--text);
   background: var(--main);
-  font-family: ui-monospace, "SF Mono", "Monaco", "Courier New", monospace;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
   line-height: 1.6;
-  letter-spacing: 0.3px;
+  letter-spacing: normal;
 }
 
 body.page-shell {
@@ -194,3 +195,8 @@ img {
   height: auto;
   margin: 2rem auto;
 }
+
+:root { color-scheme: dark; --panel: #101b28; --panel-border: #293b4d; }
+body { margin: 0; }
+.main-container { width: min(100% - 2rem, 1280px); max-width: 1280px; }
+a:focus-visible, button:focus-visible { outline: 2px solid #53caff; outline-offset: 4px; }

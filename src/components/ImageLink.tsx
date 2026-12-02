@@ -11,8 +11,8 @@ export default function ImageLink({ className, icon, url, alternativeName }: Ima
   const pathToAsset = `/assets/${icon}`;
   return (
     <div className={className}>
-      <a href={url}>
-        <img className="imageLink" src={pathToAsset} alt={alternativeName} />
+      <a href={url} aria-label={alternativeName}>
+        <span className="imageLink" aria-hidden="true" style={{ maskImage: `url(${pathToAsset})` }} />
       </a>
     </div>
   )
