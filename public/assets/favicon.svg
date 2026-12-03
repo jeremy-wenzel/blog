@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <title>jwenzel.dev</title>
-  <rect x="3" y="3" width="122" height="122" rx="25" fill="#071321" stroke="#19caff" stroke-width="6"/>
-  <path d="M53 29H68L60 78C57 96 47 103 32 103C19 103 12 95 15 82L17 74H31L29 83C28 88 31 90 35 90C42 90 45 86 47 77Z" fill="#f3f8ff"/>
-  <g stroke="#19d0f5" stroke-width="6" stroke-linejoin="round">
-    <path d="M83 47L72 58L83 69M107 47L118 58L107 69M101 40L90 76"/>
-  </g>
-  <rect x="70" y="87" width="47" height="9" rx="1" fill="#19d0f5"/>
-</svg>
