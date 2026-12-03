@@ -105,3 +105,21 @@ test('article displays its reading time and links its tags to the filtered archi
   await expect(page.getByRole('button', { name: /^Life\b/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(card).toBeVisible();
 });
+
+test('homepage keeps Current Focus and omits the retired Now page links', async ({ page, request }, info) => {
+  await page.goto('/');
+  const focus = page.locator('.panel-header').filter({
+    has: page.getByRole('heading', { name: 'My Current Focus' }),
+  });
+  await expect(focus).toBeVisible();
+  await expect(focus.getByRole('link')).toHaveCount(0);
+
+  if (info.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  }
+  const links = page.locator('#site-nav-links');
+  await expect(links.getByRole('link', { name: 'About' })).toBeVisible();
+  await expect(links.getByRole('link', { name: 'Now', exact: true })).toHaveCount(0);
+  await expect(page.locator('a[href="/now"], a[href="/now/"]')).toHaveCount(0);
+  expect((await request.get('/now/')).status()).toBe(404);
+});
