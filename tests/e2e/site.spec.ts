@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 const routes = [
   { name: 'homepage', path: '/' },
   { name: 'writing', path: '/blog/' },
-  { name: 'article', path: '/blog/an-introduction' },
+  { name: 'article', path: '/blog/show-me-your-work-clanker' },
 ];
 
 for (const route of routes) {
@@ -18,6 +18,16 @@ for (const route of routes) {
     await page.screenshot({ path: 'browser-evidence/' + route.name + '-' + info.project.name + '.png', fullPage: true, animations: 'disabled' });
     expect(response?.ok()).toBeTruthy();
     await expect(page.locator('main h1')).toBeVisible();
+    if (route.name === 'article') {
+      await expect(page.getByRole('heading', { level: 1, name: 'Show me your work, Clanker!' })).toBeVisible();
+      const body = page.locator('.post-content');
+      await expect(body.locator('strong').filter({ hasText: /^gave no proof$/ })).toBeVisible();
+      await expect(body.locator('em').filter({ hasText: /^heebie-jeebies$/ })).toBeVisible();
+      const combinedEmphasis = body.locator('strong em, em strong').filter({ hasText: /^show its work$/ });
+      await expect(combinedEmphasis).toBeVisible();
+      await expect(body.locator('ul > li')).toHaveCount(5);
+      await expect(body.locator('ol > li')).toHaveCount(4);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, 'unexpected horizontal overflow').toBeLessThanOrEqual(1);
     expect(errors, 'unexpected browser errors').toEqual([]);
@@ -37,6 +47,7 @@ test('navigate from homepage to writing and an article', async ({ page }) => {
 test('production archive excludes drafts and favicon is served', async ({ page, request }) => {
   await page.goto('/blog/');
   await expect(page.locator('main')).not.toContainText(/notes on feeling good/i);
+  await expect(page.getByRole('link', { name: 'Show me your work, Clanker!', exact: true })).toBeVisible();
   const href = await page.locator('link[rel="icon"]').getAttribute('href');
   expect(href).toBeTruthy();
   const response = await request.get(href!);
